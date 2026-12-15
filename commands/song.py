@@ -22,6 +22,7 @@ async def _react_kanade(interaction: discord.Interaction):
 async def song_constant(interaction: discord.Interaction, song: str, difficulty: str = 'Master', secret: str = ''):
     entry = None
     sparkles = False
+    sparkle_text = ''
 
     for info in interaction.client.data.values():
         if info.get('Song Name', '').lower() == song.lower() and info.get('Difficulty', '').lower() == difficulty.lower():
@@ -32,8 +33,11 @@ async def song_constant(interaction: discord.Interaction, song: str, difficulty:
         await interaction.response.send_message("Song not found!", ephemeral=True)
         return
 
+    print(entry)
+
     if secret.lower() == 'le internet':
         sparkles = True
+        sparkle_text = '✨ '
 
     song_name = entry.get('Song Name', 'Unknown')
     if sparkles:
@@ -52,13 +56,13 @@ async def song_constant(interaction: discord.Interaction, song: str, difficulty:
 
     embed = discord.Embed(
         title=song_name,
-        description=f"{'✨ ' if sparkles else ''}**Difficulty:** {entry.get('Difficulty', 'Unknown')}\n"
-                    f"{'✨ ' if sparkles else ''}**JP name:** `{jp_name if jp_name != '' else 'N/A'}`\n"
-                    f"{'✨ ' if sparkles else ''}**Level:** `{song_lv}`\n"
-                    f"{'✨ ' if sparkles else ''}**FC Constant:** `{FC_const if FC_const != '0.0' else 'N/A'}{f" ± {dFC}" if dFC != "0.0" else ""}`\n"
-                    f"{'✨ ' if sparkles else ''}**AP Constant:** `{AP_const if AP_const != '0.0' else 'N/A'}{f" ± {dAP}" if dAP != "0.0" else ""}`\n"
-                    f"{'✨ ' if sparkles else ''}**B30:** `{b30_FC}/{b30_AP}`\n"
-                    f"{'' if not note else '✨ ' + note if sparkles else note}"
+        description=f"{sparkle_text}**Difficulty:** {entry.get('Difficulty', 'Unknown')}\n"
+                    f"{sparkle_text}**JP name:** `{jp_name if jp_name != '' else 'N/A'}`\n"
+                    f"{sparkle_text}**Level:** `{entry.get('Ingame Constant', 'N/A')}`\n"
+                    f"{sparkle_text}**FC Constant:** `{FC_const if FC_const != '0.0' else 'N/A'}{f" ± {dFC}" if dFC != "0.0" else ""}`\n"
+                    f"{sparkle_text}**AP Constant:** `{AP_const if AP_const != '0.0' else 'N/A'}{f" ± {dAP}" if dAP != "0.0" else ""}`\n"
+                    f"{sparkle_text}**B30:** `{b30_FC}/{b30_AP}`\n"
+                    f"{'' if not note else sparkle_text + note}"
     )
     embed.set_thumbnail(url=get_img_url(int(entry.get('ID', 0))))
     await interaction.response.send_message(embed=embed)
